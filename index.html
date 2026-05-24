@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>by velyn — Alquimia Botánica</title>
+    <style>
+        :root {
+            --tierra-oscura: #1c231f;  
+            --musgo-medio: #4a574e;       
+            --arena-cálida: #f7f5f0;      
+            --blanco-marfil: #ffffff;      
+            --arcilla-suave: #b86b53;          
+            --linea-sutil: rgba(28, 35, 31, 0.12);
+            --fuente-suiza: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: var(--fuente-suiza);
+            background-color: var(--arena-cálida);
+            color: var(--tierra-oscura);
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+        }
+
+        header {
+            background-color: var(--blanco-marfil);
+            padding: 15px 30px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            border-bottom: 1px solid var(--tierra-oscura);
+            height: 30px;
+        }
+
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-transform: lowercase;
+        }
+
+        .logo span {
+            font-weight: 400;
+            color: var(--musgo-medio);
+            font-size: 0.8rem;
+            margin-left: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-tagline {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--musgo-medio);
+        }
+
+        /* CONTENEDOR PRINCIPAL RESPONSIVO */
+        .interaccion-container {
+            display: grid;
+            grid-template-columns: 320px 1fr; 
+            height: calc(100vh - 62px);
+            background-color: var(--tierra-oscura);
+            gap: 1px; 
+        }
+
+        /* LISTA LATERAL (EN COMPUTADORA) */
+        .lista-jabones {
+            background-color: var(--blanco-marfil);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .item-jabon {
+            padding: 16px 30px;
+            border-bottom: 1px solid var(--linea-sutil);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem; 
+            color: var(--musgo-medio);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .item-jabon:hover {
+            color: var(--tierra-oscura);
+            background-color: var(--arena-cálida);
+            padding-left: 35px;
+        }
+
+        .item-jabon.activo {
+            background-color: var(--tierra-oscura);
+            color: var(--arena-cálida);
+            padding-left: 35px;
+        }
+
+        .item-jabon .indicador {
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .item-jabon.activo .indicador {
+            opacity: 1;
+            color: var(--arcilla-suave);
+        }
+
+        /* VISOR DE ENFOQUE RESPONSIVO */
+        .visor-enfoque {
+            background-color: var(--arena-cálida);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 40px;
+            gap: 40px;
+            overflow-y: auto;
+        }
+
+        .visor-img-box {
+            width: 100%;
+            height: 100%;
+            min-height: 250px;
+            max-height: 420px;
+            overflow: hidden;
+            border: 1px solid var(--tierra-oscura);
+            background-color: var(--blanco-marfil);
+            position: relative;
+        }
+
+        .visor-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transform: scale(0.98);
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .visor-img.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .visor-info {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+            max-width: 380px;
+        }
+
+        .visor-info.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .visor-info h2 {
+            font-size: 1.8rem; 
+            font-weight: 700;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin: 0 0 15px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .visor-info p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--musgo-medio);
+            margin-bottom: 25px;
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--linea-sutil);
+            padding-top: 20px;
+        }
+
+        .precio-box {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--tierra-oscura);
+        }
+
+        .btn-adquirir {
+            background-color: var(--tierra-oscura);
+            color: var(--blanco-marfil);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-adquirir:hover {
+            background-color: var(--arcilla-suave);
+        }
+
+        /* --- REGLAS ADAPTABLES PARA PANTALLAS DE MÓVILES --- */
+        @media (max-width: 768px) {
+            body, html {
+                overflow: auto; /* Permite scroll natural en celular */
+                height: auto;
+            }
+
+            header {
+                padding: 15px 20px;
+            }
+
+            .interaccion-container {
+                grid-template-columns: 1fr; /* Una sola columna: lista arriba, contenido abajo */
+                height: auto;
+            }
+
+            /* El menú lateral ahora es una barra horizontal deslizable arriba */
+            .lista-jabones {
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 10px 0;
+                background-color: var(--blanco-marfil);
+                border-bottom: 1px solid var(--tierra-oscura);
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .item-jabon {
+                padding: 10px 20px;
+                border-bottom: none;
+                border-right: 1px solid var(--linea-sutil);
+                font-size: 0.8rem;
+            }
+
+            .item-jabon:hover {
+                padding-left: 20px;
+            }
+
+            .item-jabon.activo {
+                padding-left: 20px;
+            }
+
+            .item-jabon .indicador {
+                display: none; /* Ocultar punto en móvil para ahorrar espacio */
+            }
+
+            /* El visor ahora se acomoda verticalmente en el celular */
+            .visor-enfoque {
+                grid-template-columns: 1fr; 
+                padding: 25px;
+                gap: 25px;
+                height: auto;
+            }
+
+            .visor-img-box {
+                height: 300px;
+            }
+
+            .visor-info h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* --- PANEL ADMIN COMPACTO --- */
+        #admin-panel {
+            display: none;
+            position: fixed; top: 0; right: 0;
+            width: 100%; max-width: 350px; height: 100vh;
+            background: var(--tierra-oscura); color: var(--arena-cálida); 
+            box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+            z-index: 1000; overflow-y: auto;
+        }
+        .admin-header { background: #161c19; padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .admin-content { padding: 20px; }
+        .admin-box-producto { background: rgba(255, 255, 255, 0.03); padding: 15px; margin-bottom: 15px; border-left: 2px solid var(--arcilla-suave); position: relative; }
+        .admin-label { font-size: 0.7rem; color: #9bb0a2; display: block; margin: 8px 0 3px 0; text-transform: uppercase; font-weight: 600; }
+        .admin-edit-input { width: 91%; padding: 8px; border: 1px solid #2e3a31; background: #161c19; color: white; font-size: 0.85rem; }
+        .btn-crear-producto { background-color: var(--arena-cálida); color: var(--tierra-oscura); border: none; width: 100%; padding: 10px; cursor: pointer; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; margin-bottom: 15px; }
+        .btn-eliminar-producto { position: absolute; top: 12px; right: 12px; background: #873333; color: white; border: none; padding: 2px 6px; cursor: pointer; font-size: 0.65rem; }
+        .btn-admin-save { background: var(--arcilla-suave); color: white; border: none; width: 100%; padding: 12px; cursor: pointer; font-weight: 700; text-transform: uppercase; font-size: 0.85rem; position: sticky; bottom: 0; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            by velyn <span>— Alquimia de la Tierra</span>
+        </div>
+        <div class="header-tagline">Costa Rica</div>
+    </header>
+
+    <div class="interaccion-container">
+        
+        <div class="lista-jabones" id="lista-render">
+            </div>
+
+        <div class="visor-enfoque" id="visor-principal">
+            <div class="visor-img-box">
+                <img src="" class="visor-img" id="visor-foto" alt="Cargando pieza...">
+            </div>
+            <div class="visor-info" id="visor-textos">
+                <h2 id="visor-titulo">Seleccionando...</h2>
+                <p id="visor-descripcion">Explora la colección para estudiar las materias botánicas.</p>
+                <div class="meta-row">
+                    <div class="precio-box" id="visor-precio">₡0</div>
+                    <button class="btn-adquirir" onclick="alert('Pieza reservada')">Adquirir</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="admin-panel">
+        <div class="admin-header">
+            <h4 style="margin:0; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px;">Estructura de Inventario</h4>
+            <button style="background:none; border:none; color:white; font-size:1rem; cursor:pointer;" onclick="cerrarPanel()">✕</button>
+        </div>
+        <div class="admin-content">
+            <button class="btn-crear-producto" onclick="agregarNuevoEspacioProducto()">＋ Añadir nueva materia</button>
+            <div id="editor-dinamico"></div>
+            <button class="btn-admin-save" onclick="guardarCambiosComoAdmin()">💾 Guardar cambios</button>
+        </div>
+    </div>
+
+    <script>
+        const LLAVE_SECRETA = "TiaVelin00"; 
+        let indiceSeleccionado = 0;
+
+        let inventarioProductos = [
+            { 
+                id: 1, 
+                nombre: "01. Lavanda Silvestre", 
+                desc: "Flores recolectadas y molidas a mano. Propiedades relajantes que limpian e hidratan profundamente las capas de la piel, devolviendo su balance mineral nativo.", 
+                precio: 4800, 
+                img: "https://images.unsplash.com/photo-1607006342456-ba274cb1e698?w=600&auto=format&fit=crop&q=60" 
+            },
+            { 
+                id: 2, 
+                nombre: "02. Avena & Miel Cruda", 
+                desc: "Capa densa exfoliante con miel pura de colmenas locales. Diseñado meticulosamente para pieles delicadas que buscan texturas suaves y nutrición orgánica.", 
+                precio: 5000, 
+                img: "https://images.unsplash.com/photo-1546554137-f86b9593a222?w=600&auto=format&fit=crop&q=60" 
+            },
+            { 
+                id: 3, 
+                nombre: "03. Arcilla Roja & Romero", 
+                desc: "Notas boscosas de romero fresco combinadas con arcilla purificante. Ideal para una limpieza profunda y revitalizante que estimula la renovación cutánea.", 
+                precio: 4500, 
+                img: "https://images.unsplash.com/photo-1601612628452-9e99ced43524?w=500&auto=format&fit=crop&q=60" 
+            }
+        ];
+
+        if(localStorage.getItem('inventario_byvelyn_colones')) {
+            inventarioProductos = JSON.parse(localStorage.getItem('inventario_byvelyn_colones'));
+        }
+
+        function renderizarEstructura() {
+            const listaDiv = document.getElementById('lista-render');
+            listaDiv.innerHTML = '';
+
+            if(inventarioProductos.length === 0) {
+                document.getElementById('visor-titulo').innerText = "Sin Piezas";
+                return;
+            }
+
+            inventarioProductos.forEach((prod, index) => {
+                const claseActiva = index === indiceSeleccionado ? 'activo' : '';
+                listaDiv.innerHTML += `
+                    <div class="item-jabon ${claseActiva}" 
+                         onmouseenter="if(window.innerWidth > 768) enfocarProducto(${index})" 
+                         onclick="enfocarProducto(${index})">
+                        <span>${prod.nombre || 'Materia Nueva'}</span>
+                        <span class="indicador">●</span>
+                    </div>
+                `;
+            });
+
+            actualizarVisor();
+        }
+
+        function enfocarProducto(index) {
+            if(indiceSeleccionado === index) return;
+            indiceSeleccionado = index;
+            
+            const items = document.querySelectorAll('.item-jabon');
+            items.forEach((item, idx) => {
+                if(idx === index) {
+                    item.classList.add('activo');
+                    // En móviles, desplaza horizontalmente el menú al elemento activo automáticamente
+                    if(window.innerWidth <= 768) {
+                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                    }
+                } else {
+                    item.classList.remove('activo');
+                }
+            });
+
+            const foto = document.getElementById('visor-foto');
+            const textos = document.getElementById('visor-textos');
+            foto.classList.remove('visible');
+            textos.classList.remove('visible');
+
+            setTimeout(() => {
+                actualizarVisor();
+            }, 150);
+        }
+
+        function actualizarVisor() {
+            const prod = inventarioProductos[indiceSeleccionado];
+            if(!prod) return;
+
+            const foto = document.getElementById('visor-foto');
+            const textos = document.getElementById('visor-textos');
+
+            foto.src = prod.img || "https://images.unsplash.com/photo-1546554137-f86b9593a222?w=600&auto=format&fit=crop&q=60";
+            document.getElementById('visor-titulo').innerText = prod.nombre;
+            document.getElementById('visor-descripcion').innerText = prod.desc;
+            
+            const precioFormateado = new Intl.NumberFormat('es-CR', { style: 'currency', currency: 'CRC', minimumFractionDigits: 0 }).format(prod.precio);
+            document.getElementById('visor-precio').innerText = precioFormateado;
+
+            foto.classList.add('visible');
+            textos.classList.add('visible');
+        }
+
+        // ACCESO ADMIN (Shift + 1)
+        window.addEventListener('keydown', function(e) {
+            if (e.shiftKey && (e.key === '1' || e.code === 'Digit1')) {
+                e.preventDefault(); 
+                let password = prompt("Código de seguridad:");
+                if(password === LLAVE_SECRETA) {
+                    document.getElementById('admin-panel').style.display = 'block';
+                    prepararFormularioEditor();
+                }
+            }
+        });
+
+        function cerrarPanel() { document.getElementById('admin-panel').style.display = 'none'; }
+
+        function prepararFormularioEditor() {
+            const editorDiv = document.getElementById('editor-dinamico');
+            editorDiv.innerHTML = '';
+            inventarioProductos.forEach((p) => {
+                editorDiv.innerHTML += `
+                    <div class="admin-box-producto">
+                        <button class="btn-eliminar-producto" onclick="eliminarProducto(${p.id})">✕</button>
+                        <label class="admin-label">Nomenclatura:</label>
+                        <input class="admin-edit-input" type="text" id="edit-nom-${p.id}" value="${p.nombre}" oninput="sincronizarDatos(${p.id})">
+                        <label class="admin-label">Descripción:</label>
+                        <input class="admin-edit-input" type="text" id="edit-desc-${p.id}" value="${p.desc}" oninput="sincronizarDatos(${p.id})">
+                        <label class="admin-label">Precio (₡):</label>
+                        <input class="admin-edit-input" type="number" id="edit-pre-${p.id}" value="${p.precio}" oninput="sincronizarDatos(${p.id})">
+                        <label class="admin-label">Imagen:</label>
+                        <input type="file" accept="image/*" onchange="procesarImagen(this, ${p.id})">
+                    </div>
+                `;
+            });
+        }
+
+        function agregarNuevoEspacioProducto() {
+            const nuevoId = inventarioProductos.length > 0 ? Math.max(...inventarioProductos.map(p => p.id)) + 1 : 1;
+            const correlativo = nuevoId < 10 ? `0${nuevoId}` : nuevoId;
+            inventarioProductos.push({
+                id: nuevoId,
+                nombre: `${correlativo}. Nuevo Jabón`,
+                desc: "Descripción de los elementos orgánicos y texturas artesanales.",
+                precio: 0,
+                img: ""
+            });
+            renderizarEstructura();
+            prepararFormularioEditor();
+        }
+
+        function eliminarProducto(id) {
+            if(confirm("¿Remover esta pieza del catálogo?")) {
+                inventarioProductos = inventarioProductos.filter(p => p.id !== id);
+                indiceSeleccionado = 0;
+                renderizarEstructura();
+                prepararFormularioEditor();
+            }
+        }
+
+        function sincronizarDatos(id) {
+            let p = inventarioProductos.find(item => item.id === id);
+            if(p) {
+                p.nombre = document.getElementById(`edit-nom-${id}`).value;
+                p.desc = document.getElementById(`edit-desc-${id}`).value;
+                p.precio = parseFloat(document.getElementById(`edit-pre-${id}`).value) || 0;
+            }
+        }
+
+        function procesarImagen(input, id) {
+            const archivo = input.files[0];
+            if (archivo) {
+                const lector = new FileReader();
+                lector.onload = function(e) {
+                    let p = inventarioProductos.find(item => item.id === id);
+                    if(p) { p.img = e.target.result; actualizarVisor(); }
+                }
+                lector.readAsDataURL(archivo);
+            }
+        }
+
+        function guardarCambiosComoAdmin() {
+            localStorage.setItem('inventario_byvelyn_colones', JSON.stringify(inventarioProductos));
+            renderizarEstructura();
+            alert("Inventario consolidado con éxito. 💚");
+        }
+
+        renderizarEstructura();
+    </script>
+</body>
+</html>
